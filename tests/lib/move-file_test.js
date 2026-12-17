@@ -9,7 +9,7 @@
 import path from 'node:path';
 
 import tape from 'tape';
-import moveFile from '../../lib/move-file.js';
+import moveFile, { toExtendedPath } from '../../lib/move-file.js';
 
 tape('moveFile will notice when target file exists', (test) => {
   test.plan(1);
@@ -56,4 +56,15 @@ tape('moveFile lowercases file suffix by default', (test) => {
   const result = moveFile(filepath, targetDir, options);
 
   test.equal(path.basename(result), 'UPPERCASE.filesuffix');
+});
+
+tape('toExtendedPath prefixes long Windows paths once', (test) => {
+  test.plan(3);
+
+  const longPath = `C:\\${'a'.repeat(260)}`;
+  const extended = toExtendedPath(longPath, 'win32');
+
+  test.ok(extended.startsWith('\\\\?\\'));
+  test.equal(toExtendedPath('short', 'win32'), 'short');
+  test.equal(toExtendedPath(extended, 'win32'), extended);
 });

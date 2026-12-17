@@ -11,7 +11,7 @@
   "scripts": {
     "lint": "oxlint",
     "test": "c8 --exclude tests tape tests/*_test.js tests/lib/*_test.js && rm -rf tmp",
-    "coverage": "c8 --exclude tests report --reporter=text-lcov > coverage.lcov"
+    "coverage": "c8 report --check-coverage --lines 99 --reporter=text && c8 report --reporter=text-lcov > coverage.lcov"
   },
   "engines": {
     "node": ">=24.12.0"
