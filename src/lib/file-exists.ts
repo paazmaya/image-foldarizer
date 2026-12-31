@@ -8,15 +8,9 @@
 
 import fs from 'node:fs';
 
-/**
- * Check if the given file exists.
- *
- * @param {string} filepath  Root directory in which images should be
- * @returns {boolean} True when file exists
- */
-const fileExists = (filepath) => {
+const fileExists = (filepath: string): boolean => {
   try {
-    fs.accessSync(filepath);
+    fs.statSync(filepath);
 
     return true;
   }

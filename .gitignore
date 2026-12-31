@@ -1,5 +1,6 @@
 *.json
 tmp
+dist/
 *.lcov
 
 # Logs

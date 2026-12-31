@@ -5,9 +5,20 @@ It follows the guidance from https://keepachangelog.com/en/1.0.0/.
 
 ## Unreleased
 
+- Convert the library and CLI from JavaScript to strict TypeScript ESM with
+  declarations, declaration maps, and source maps emitted to `dist`
+- Remove `fs-extra` usage and use standard filesystem APIs with typed options,
+  groups, and results
+- Replace Tape with TypeScript `node:test`; 30 tests and 100% line coverage are
+  enforced
+- Add explicit package exports and package-content checks for the compiled CLI
+- Add repeatable Node.js, Bun, and Deno API/CLI probes to the existing CI job,
+  reusing its checkout, dependency installation, and build
+- Ignore generated `dist` in source control while retaining it in npm
+  tarballs; build explicitly before packing or publishing because `.npmrc`
+  disables lifecycle scripts
 - Migrate linting from ESLint to Oxlint with nursery rules enabled
 - Remove ESLint, eslint-config-paazmaya, and related dependencies
-
 - Minimum supported Node.js version lifted from `22.11.0` to `24.12.0`
 
 ## `v6.0.0` (2024-12-21)

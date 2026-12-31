@@ -13,13 +13,32 @@ import path from 'node:path';
 
 import optionator from 'optionator';
 
-import foldarizer from '../index.js';
+import foldarizer, {
+  type FoldarizerOptions
+} from '../index.js';
 
-/* import pkg from '../package.json' assert { type: 'json' };*/
-const packageFile = new URL('../package.json', import.meta.url);
-const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
+interface PackageMetadata {
+  name: string;
+  version: string;
+}
 
-const optsParser = optionator({
+interface CliOptions {
+  _: string[];
+  help?: boolean;
+  version?: boolean;
+  verbose?: boolean;
+  dryRun?: boolean;
+  skipExisting?: boolean;
+  keepSuffix?: boolean;
+  initialCharacter?: boolean;
+}
+
+const packageFile: URL = new URL('../../package.json', import.meta.url);
+const pkg: PackageMetadata = JSON.parse(
+  fs.readFileSync(packageFile, 'utf8')
+) as PackageMetadata;
+
+const optsParser = optionator<CliOptions>({
   prepend: `${pkg.name} [options] <directory>`,
   append: `Version ${pkg.version}`,
   options: [
@@ -69,13 +88,13 @@ const optsParser = optionator({
   ]
 });
 
-let opts;
+let opts: CliOptions;
 
 try {
   opts = optsParser.parse(process.argv);
 }
-catch (error) {
-  console.error(error.message);
+catch (error: unknown) {
+  console.error(error instanceof Error ? error.message : String(error));
   console.log(optsParser.generateHelp());
   process.exit(1);
 }
@@ -96,19 +115,20 @@ if (opts._.length !== 1) {
   process.exit(1);
 }
 
-const directory = path.resolve(opts._[0]);
+const directory: string = path.resolve(opts._[0]);
 
 try {
-  fs.accessSync(directory);
+  if (!fs.statSync(directory).isDirectory()) {
+    throw new Error('The input is not a directory');
+  }
 }
-catch (error) {
+catch (error: unknown) {
   console.error(`Directory "${directory}" does not exist`);
   console.error(error);
   process.exit(1);
 }
 
-// Fire away
-foldarizer(directory, {
+const options: FoldarizerOptions = {
   verbose: typeof opts.verbose === 'boolean' ?
     opts.verbose :
     false,
@@ -124,4 +144,6 @@ foldarizer(directory, {
   initChar: typeof opts.initialCharacter === 'boolean' ?
     opts.initialCharacter :
     false
-});
+};
+
+foldarizer(directory, options);

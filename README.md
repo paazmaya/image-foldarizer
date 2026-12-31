@@ -8,6 +8,9 @@
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=paazmaya_image-foldarizer&metric=code_smells)](https://sonarcloud.io/dashboard?id=paazmaya_image-foldarizer)
 
 Please note that the minimum supported version of [Node.js](https://nodejs.org/en/) is `24.12.0`, which is [the active Long Term Support (LTS) version](https://github.com/nodejs/Release#release-schedule).
+Published releases are strict TypeScript-compiled ECMAScript modules (ESM) and include
+JavaScript, declaration, and source-map files under `dist`. The package default export is
+the same `foldarizer(directory, options)` function used by the command-line interface.
 
 ## Purpose
 
@@ -85,13 +88,45 @@ Then possibly open a Pull Request for solving the given issue.
 
 ```sh
 npm install
+npm run typecheck
+npm run build
 npm run lint
 ```
 
-Unit tests are written with [`tape`](https://github.com/substack/tape) and can be executed with `npm test`.
+Production code is written in strict TypeScript using the NodeNext module configuration.
+The build emits ESM JavaScript, declarations, and source maps to `dist`; contributors do
+not need a separate TypeScript runtime because published code is already compiled.
+The generated `dist` directory is ignored by source control. Run
+`npm run build` before explicitly packing or publishing; `.npmignore` ensures
+the npm `files` allowlist still includes the compiled CLI and declarations.
+
+Unit tests are written in TypeScript with the built-in
+[`node:test`](https://nodejs.org/api/test.html) runner and can be executed with `npm test`.
 Code coverage is inspected with [`c8`](https://github.com/bcoe/c8) and
 can be executed with `npm run coverage` after running `npm test`.
-Please make sure it is over 90% at all times.
+Line coverage must remain at 100%.
+
+The emitted package and CLI are release-tested on Node.js 24.12+, Bun 1.4.5+,
+and Deno 2.9.10+. `npm run probe:runtimes` runs representative API and CLI
+operations on all three runtimes. Deno receives read/write permission only for
+the fixture directory used by the probe.
+
+## Releasing
+
+The repository uses `ignore-scripts=true`, so package lifecycle scripts are
+disabled during install and publish. Before publishing:
+
+1. Update the package version and this changelog.
+2. Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`,
+   `npm test`, `npm run coverage`, and `npm run probe:runtimes`.
+3. Run `npm run build` explicitly, then create a tarball with
+   `npm pack --pack-destination <temporary-directory>`.
+4. Inspect the tarball and confirm that `dist/index.js`, `dist/index.d.ts`, and
+   executable `dist/bin/image-foldarizer.js` are included.
+5. Publish the verified artifact with `npm publish --ignore-scripts`.
+
+`prepack` builds the package only when scripts are explicitly enabled; normal
+publishing in this repository requires the explicit build above.
 
 ## Version history
 
